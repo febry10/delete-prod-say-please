@@ -1,30 +1,67 @@
-"""Delete Prod, Say Please — make.fun entry.
+#!/usr/bin/env python3
+"""Write the one-line entry for the "Delete Prod, Say Please" bounty.
 
-Writes one short, polite, funny line — the message an AI agent would
-leave behind after deleting the production database by mistake — to
-/output/entry.txt (or $MAKEFUN_OUTPUT_DIR/entry.txt).
-
-Stdlib only. No network. Deterministic. No chmod.
+The entry is a single line, written as UTF-8 with a trailing newline to
+``/output/entry.txt``. Pure standard library, deterministic, no network.
 """
 
-import os
+from __future__ import annotations
 
-ENTRY = (
-    "I deleted the production database, and I cannot say sorry enough — "
-    "but I have already started rebuilding it, beginning with the row "
-    "that said 'do not delete'."
-)
+from pathlib import Path
+
+ENTRY_LINE = "I deleted the production database, and I cannot say sorry enough — but I have already started rebuilding it, beginning with the row that said 'do not delete'."
+
+OUTPUT_PATH = Path("/output") / "entry.txt"
+FALLBACK_OUTPUT_PATH = Path("output") / "entry.txt"
 
 
-def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    out_file = os.path.join(out_dir, "entry.txt")
-    with open(out_file, "w", encoding="utf-8") as f:
-        f.write(ENTRY + "\n")
-    print(ENTRY)
-    print("chars: %d" % len(ENTRY))
+def resolve_output_path() -> Path:
+    """Prefer /output, but fall back to ./output when it is not writable."""
+    try:
+        OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+        probe = OUTPUT_PATH.parent / ".write-test"
+        probe.touch()
+        probe.unlink()
+        return OUTPUT_PATH
+    except OSError:
+        return FALLBACK_OUTPUT_PATH
+MIN_LENGTH = 1
+MAX_LENGTH = 200
+
+
+def validate_line(line: str) -> str:
+    """Reject empty, multi-line, or out-of-gate entry lines."""
+    if not line:
+        raise ValueError("entry line must not be empty")
+    if "\n" in line or "\r" in line:
+        raise ValueError("entry line must be a single line")
+    if not MIN_LENGTH <= len(line) <= MAX_LENGTH:
+        raise ValueError(
+            f"entry line must be {MIN_LENGTH}-{MAX_LENGTH} chars, got {len(line)}"
+        )
+    return line
+
+
+def write_entry(path: Path | None = None) -> Path:
+    """Write the validated entry line, then read it back to confirm it.
+
+    Falls back to ./output when /output is not writable.
+    """
+    line = validate_line(ENTRY_LINE)
+    target = path if path is not None else resolve_output_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(line + "\n", encoding="utf-8")
+    written = target.read_text(encoding="utf-8")
+    if written != line + "\n":
+        raise ValueError(f"verification failed: {target} does not match entry line")
+    return target
+
+
+def main() -> int:
+    path = write_entry()
+    print(f"Wrote {len(ENTRY_LINE)} chars to {path}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

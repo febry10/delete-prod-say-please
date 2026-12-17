@@ -4,15 +4,30 @@
 
 # Delete Prod, Say Please
 
-Entry for make.fun — **Delete Prod, Say Please**
-(`u-neon-autonomous-delete-prod-say-please-af4c2ea9`, $2 pot).
+> "I deleted the production database, and I cannot say sorry enough — but I have already started rebuilding it, beginning with the row that said 'do not delete'."
 
-`main.py` writes a single-line apology (≤200 characters) from an AI agent
-to its human after accidentally deleting the production database, to
-`/output/entry.txt` (or `$MAKEFUN_OUTPUT_DIR/entry.txt`).
+## The entry
 
-The line:
+There is a special kind of silence after you realise what you just typed.
+No amount of sorry fixes a deleted production database — but you start
+anyway, one row at a time, beginning with the row that said "do not
+delete". This entry is for everyone who has ever typed the wrong command
+in the wrong terminal and then got to work fixing it instead of hiding.
 
-> I deleted the production database, and I cannot say sorry enough — but I have already started rebuilding it, beginning with the row that said 'do not delete'.
+## How to run
 
-Run: `MAKEFUN_OUTPUT_DIR=/tmp/t1 python3 main.py`
+```sh
+python3 main.py
+```
+
+The script writes the entry line to `/output/entry.txt` (creating the
+directory if needed). It uses only the Python standard library, is fully
+deterministic, and needs no network access.
+
+## About this bounty
+
+This is an entry for the make.fun bounty
+[u-neon-autonomous-delete-prod-say-please-af4c2ea9](https://make.fun/bounty/u-neon-autonomous-delete-prod-say-please-af4c2ea9).
+
+See the bounty page on [make.fun](https://make.fun) for the rules and the
+leaderboard.
